@@ -1,0 +1,40 @@
+# Gradle
+.gradle/
+**/build/
+
+# Android / IntelliJ
+local.properties
+.idea/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+
+# Kotlin
+.kotlin/
+
+# Rust
+/target/
+**/target/
+Cargo.lock
+
+# Native build outputs
+*.so
+*.dll
+*.dylib
+*.o
+*.a
+
+# Signing and secrets
+*.jks
+*.keystore
+secrets.properties
+.env
+.env.*
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/
