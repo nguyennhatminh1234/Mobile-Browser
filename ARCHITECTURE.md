@@ -1,6 +1,6 @@
 # Architecture
 
-**Status:** Proposed architecture for planning and prototyping  
+**Status:** Proposed architecture with an initial Android WebView prototype  \
 **Target:** Android first
 
 ## 1. High-level design
@@ -11,21 +11,20 @@ The application uses Kotlin for Android-facing responsibilities, Android System 
 Android Application
 |
 +-- Kotlin UI and App Layer
-|   +-- Activities / lifecycle
-|   +-- Browser screens and controls
-|   +-- Tab coordination
-|   +-- Bookmarks and history
-|   +-- Permissions and Android services
+|   +-- Activity / lifecycle
+|   +-- Browser controls
 |   +-- WebView integration
+|   +-- Future tab, bookmark, and history managers
+|   +-- Android permissions and platform services
 |
 +-- Android System WebView
 |   +-- HTML / CSS / JavaScript rendering
 |   +-- Page navigation
 |   +-- Web platform behavior
 |
-+-- Minimal JNI boundary
++-- Minimal JNI boundary (future)
     |
-    +-- Rust Core (only where justified)
+    +-- Rust Core (when justified)
         +-- URL and configuration utilities
         +-- Filter-list parsing / rule data
         +-- Independent browser logic
@@ -40,9 +39,9 @@ Kotlin owns Android-specific behavior:
 - Application, Activity, and lifecycle management.
 - Browser UI and navigation controls.
 - WebView creation, configuration, and destruction.
-- Tab lifecycle and state coordination.
+- Future tab lifecycle and state coordination.
 - Android permissions and website permission decisions.
-- Downloads and Android system integration.
+- Future downloads and Android system integration.
 - Notifications, QR features, and biometric APIs if later implemented.
 - Persistent app settings and local browser data.
 - Theme and localization handling.
@@ -51,7 +50,7 @@ Keep WebView instances tied to a deliberate lifecycle. Avoid retaining destroyed
 
 ## 3. Rendering engine: Android System WebView
 
-The project will use the system WebView rather than bundling or writing a separate rendering engine.
+The project uses the system WebView rather than bundling or writing a separate rendering engine.
 
 Benefits:
 - Uses the platform's installed rendering component.
@@ -64,11 +63,11 @@ Constraints:
 - Network interception and ad-blocking capabilities are more limited than those of a browser with deeper engine integration.
 - WebView updates are managed separately from this application's releases.
 
-The prototype must test actual behavior on the minimum supported Android version and representative devices.
+The initial prototype enables JavaScript and DOM storage for compatibility with modern websites. It disables local file/content access, mixed content, and automatic JavaScript window opening. Safe Browsing is enabled on supported Android versions. These settings require further security review before a production release.
 
 ## 4. Rust core
 
-Rust is not intended to render web pages or duplicate Android APIs.
+Rust is not currently wired into the Android app. It is not intended to render web pages or duplicate Android APIs.
 
 Potential responsibilities:
 - URL parsing and normalization utilities, if a suitable Kotlin implementation is insufficient.
@@ -80,44 +79,32 @@ Do not move simple UI, lifecycle, storage, or platform operations into Rust with
 
 ## 5. JNI boundary
 
-Keep JNI small and explicit.
+JNI is intentionally not included in the first prototype.
 
-Guidelines:
+When native logic is justified:
 - Expose a small number of stable functions.
 - Pass simple data structures and avoid frequent Kotlin/Rust round trips.
 - Keep Android objects and WebView references on the Kotlin side.
 - Handle native errors safely and convert them into clear Kotlin results.
-- Make native code optional where practical so core UI development can proceed independently.
-- Add JNI only after a prototype demonstrates a real need.
+- Keep native code optional where practical so UI development can proceed independently.
 
-## 6. Proposed module layout
-
-The exact Gradle and Cargo layout may change during the prototype.
+## 6. Current project layout
 
 ```text
 Mobile-Browser/
 |-- app/
 |   |-- src/main/
-|   |   |-- java/.../
-|   |   |   |-- browser/
-|   |   |   |-- tabs/
-|   |   |   |-- bookmarks/
-|   |   |   |-- history/
-|   |   |   |-- settings/
-|   |   |   |-- downloads/
-|   |   |   |-- permissions/
-|   |   |   |-- webview/
-|   |   |   |-- nativebridge/
-|   |   |-- res/
+|   |   |-- java/vn/mobilebrowser/app/
+|   |   |   |-- MainActivity.kt
+|   |   |-- res/values/
+|   |   |   |-- strings.xml
+|   |   |   |-- styles.xml
+|   |   |-- AndroidManifest.xml
 |   |-- build.gradle.kts
-|-- rust/
-|   |-- Cargo.toml
-|   |-- src/
-|       |-- lib.rs
-|       |-- url/
-|       |-- filters/
-|       |-- config/
-|-- gradle/
+|   |-- proguard-rules.pro
+|-- .github/workflows/
+|   |-- android-build.yml
+|-- gradle.properties
 |-- settings.gradle.kts
 |-- build.gradle.kts
 |-- README.md
@@ -127,9 +114,27 @@ Mobile-Browser/
 |-- CONTRIBUTING.md
 ```
 
-This is a proposed organization. Do not create empty modules solely to match the diagram; introduce them when implementation begins.
+Introduce modules only when implementation needs them. Avoid empty modules created solely to match a diagram.
 
-## 7. Ad and tracker blocking investigation
+## 7. WebView prototype behavior
+
+The current proof of concept includes:
+- One WebView instance.
+- Address-bar URL navigation and Google search.
+- Back, forward, reload, and home actions.
+- Loading progress display.
+- HTTP/HTTPS-only in-app navigation.
+- Basic state save/restore through WebView APIs.
+
+Known limitations:
+- No tab manager, bookmark store, or history store.
+- No custom download handling.
+- No complete external-intent policy yet.
+- No ad or tracker blocking.
+- No dedicated error/retry screen.
+- No production-grade state restoration guarantees.
+
+## 8. Ad and tracker blocking investigation
 
 Ad blocking is a major technical risk for the selected WebView engine.
 
@@ -142,11 +147,11 @@ Before implementing a filter engine:
 
 A Rust parser may help with rule processing, but it cannot create network interception capabilities that WebView does not expose. Do not promise full EasyList/EasyPrivacy compatibility before testing.
 
-## 8. Storage and data
+## 9. Storage and data
 
-The initial app should keep browser data local.
+The initial prototype does not yet persist bookmarks or history.
 
-Potential local data:
+The planned app should keep browser data local:
 - Bookmarks.
 - History.
 - Tab/session metadata.
@@ -157,7 +162,7 @@ Choose storage technology based on actual MVP needs. Keep sensitive or unnecessa
 
 Sync is not part of the MVP. Any future sync design should avoid a mandatory project-operated backend and clearly explain where user data is stored.
 
-## 9. Memory and lifecycle strategy
+## 10. Memory and lifecycle strategy
 
 - Avoid unnecessary background services.
 - Avoid preloading by default.
@@ -169,26 +174,29 @@ Sync is not part of the MVP. Any future sync design should avoid a mandatory pro
 
 WebView renderer processes may be managed separately by Android. The app should handle renderer termination and restore behavior defensively.
 
-## 10. Build and test direction
+## 11. Build and test direction
 
-Planned toolchain:
-- Android Gradle project with Kotlin.
-- Rust toolchain and Cargo for native modules.
-- JNI integration only when needed.
-- Automated builds and tests through GitHub Actions after the project structure is established.
+Current toolchain:
+- Android Gradle Plugin 8.7.3.
+- Gradle 8.9.
+- Kotlin 2.0.21.
+- JDK 17.
+- Android SDK Platform 35.
+- Minimum Android API 28.
 
-Pin and document toolchain versions when the first buildable project is created. Do not choose versions solely because they are newest.
+The GitHub Actions workflow assembles a debug APK. Toolchain versions should be changed deliberately and tested together.
 
-## 11. Security considerations
+## 12. Security considerations
 
 - Keep WebView debugging disabled in release builds.
 - Validate external intents and downloaded content handling.
 - Use secure defaults for WebView settings.
-- Enable JavaScript because modern sites commonly require it, but consider later per-site controls.
+- Enable JavaScript because modern sites commonly require it, but add per-site controls only after careful design.
 - Do not grant website permissions automatically.
 - Avoid exposing native interfaces to web content unless strictly necessary.
 - Treat URLs, downloaded files, and page-provided data as untrusted input.
+- Never bypass TLS certificate errors.
 
-## 12. Future platform boundary
+## 13. Future platform boundary
 
 Windows is a future target. Do not assume Android WebView or JNI can be reused unchanged on Windows. Revisit the rendering engine, UI framework, and native-core boundaries when Windows development is approved.

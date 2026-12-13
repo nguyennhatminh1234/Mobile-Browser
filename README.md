@@ -2,9 +2,9 @@
 
 A lightweight, privacy-focused mobile browser for Android, designed around speed, low resource usage, and user control.
 
-> **Project status: Planning / Pre-development**
+> **Project status: Early Android prototype**
 >
-> This repository currently contains project specifications and architecture notes. The application is not yet implemented, and performance claims have not been benchmarked.
+> The repository contains the initial Android application skeleton and a basic System WebView proof of concept. It is not a production-ready browser. Performance has not yet been benchmarked on physical devices.
 
 ## Project goals
 
@@ -22,25 +22,47 @@ A lightweight, privacy-focused mobile browser for Android, designed around speed
 | First platform | Android |
 | Minimum Android version | Android 9 (API 28) |
 | UI and Android integration | Kotlin |
-| Native core | Rust |
+| Native core | Rust, introduced only where justified |
 | Rendering engine | Android System WebView |
-| Kotlin/Rust boundary | Minimal JNI |
+| Kotlin/Rust boundary | Minimal JNI, not yet integrated |
 | Initial release strategy | Small MVP, then incremental releases |
 
-Kotlin will own Android lifecycle, UI, WebView integration, permissions, downloads, and platform services. Rust is reserved for independent logic where it provides a measurable benefit. Web content rendering is handled by Android System WebView, not by a browser engine written by this project.
+Kotlin owns Android lifecycle, UI, WebView integration, permissions, downloads, and platform services. Rust is reserved for independent logic where it provides a measurable benefit. Web content rendering is handled by Android System WebView, not by a browser engine written by this project.
 
-## MVP scope
+## Current prototype
 
-The first usable version is intended to include:
+The first prototype currently provides:
 
-- Address bar and Google search.
-- Web page rendering through Android System WebView.
-- Back, forward, and reload controls.
-- Basic multi-tab browsing.
-- Bookmarks and browsing history.
-- Dark mode and essential settings.
+- Address bar with URL navigation and Google search.
+- Android System WebView rendering.
+- Back, forward, reload, and home controls.
+- Page-loading progress indicator.
+- Basic navigation restrictions to HTTP and HTTPS URLs.
+- Conservative WebView settings for file access and mixed content.
 
-Features such as sync, extensions, translation, AI, and picture-in-picture are outside the initial MVP.
+This is a technical proof of concept, not the complete MVP. Multi-tab browsing, bookmarks, history, downloads, incognito mode, and polished themes are not implemented yet.
+
+## Build
+
+Requirements:
+
+- JDK 17.
+- Android SDK Platform 35 and Build Tools 35.0.0.
+- Gradle 8.9.
+
+Build the debug APK from the repository root:
+
+```bash
+gradle :app:assembleDebug
+```
+
+The APK is generated at:
+
+```
+app/build/outputs/apk/debug/app-debug.apk
+```
+
+A GitHub Actions workflow also runs the debug build on pushes and pull requests to `main`.
 
 ## Documentation
 
@@ -61,9 +83,13 @@ Performance must be measured on real devices. Initial measurements should includ
 - Request Android permissions only when a feature needs them.
 - Keep optional network and data features transparent and user-controlled.
 
-## Current status
+## Known prototype limitations
 
-The project is in the planning and pre-development stage. The next engineering milestone is a small Android WebView prototype to validate navigation, lifecycle handling, and resource use before expanding the feature set.
+- One WebView only; no tab manager yet.
+- No bookmarks or history persistence.
+- No ad/tracker blocking yet. WebView interception capabilities must be evaluated before promising comprehensive blocking.
+- No custom DNS, sync, extensions, translation, or AI features.
+- The prototype has not yet been built and tested on a physical device as part of this repository change.
 
 ## License
 

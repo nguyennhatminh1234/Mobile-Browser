@@ -1,6 +1,6 @@
 # Roadmap
 
-**Current stage:** Planning / Pre-development  
+**Current stage:** Android prototype  \
 **Approach:** Android MVP first, then incremental releases.
 
 This roadmap describes intended stages, not guaranteed dates. A stage should be considered complete only when its acceptance criteria are met.
@@ -11,21 +11,24 @@ This roadmap describes intended stages, not guaranteed dates. A stage should be 
 - [x] Select Kotlin UI + Rust core with minimal JNI.
 - [x] Select Android System WebView.
 - [x] Choose a small-MVP release strategy.
-- [ ] Create a buildable Android project skeleton.
-- [ ] Prototype WebView navigation and lifecycle.
-- [ ] Verify behavior on Android 9 and the primary test device.
+- [x] Add the initial Android Gradle project skeleton.
+- [x] Add a single-WebView navigation proof of concept.
+- [x] Add a GitHub Actions debug-build workflow.
+- [ ] Confirm the project builds successfully in CI.
+- [ ] Install and test on the Galaxy Note9 (Android 10).
+- [ ] Verify behavior on Android 9.
 - [ ] Record startup, memory, and battery baselines.
 - [ ] Investigate WebView request interception limits for ad blocking.
 
-**Exit criteria:** A minimal prototype builds and runs, renders pages, handles navigation/lifecycle safely, and has documented baseline measurements.
+**Exit criteria:** The prototype builds and runs, renders pages, handles navigation/lifecycle safely, and has documented baseline measurements.
 
 ## Stage 1: MVP
 
 Planned scope:
 - [ ] Homepage and address bar.
-- [ ] Google search and URL navigation.
-- [ ] WebView page rendering.
-- [ ] Back, forward, reload, and stop.
+- [x] Google search and URL navigation (prototype).
+- [x] WebView page rendering (prototype).
+- [x] Back, forward, reload, and home controls (prototype).
 - [ ] Basic multi-tab browsing.
 - [ ] Bookmarks.
 - [ ] Browsing history.
